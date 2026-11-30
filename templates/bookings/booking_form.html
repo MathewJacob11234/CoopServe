@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+{% block title %}Book {{ service.title }} | CoopServe{% endblock %}
+
+{% block content %}
+<div class="narrow-form booking-page">
+    <a class="back-link" href="{% url 'service_detail' service.pk %}">
+        ← Back to service
+    </a>
+
+    <div class="booking-heading">
+        <span class="eyebrow">BOOK A LOCAL SERVICE</span>
+        <h1>Request a booking</h1>
+        <p>Choose your preferred date and tell the provider where the service is needed.</p>
+    </div>
+
+    <div class="booking-summary">
+        <div>
+            <span class="eyebrow">YOUR SELECTED SERVICE</span>
+            <h3>{{ service.title }}</h3>
+            <p>{{ service.get_category_display }} · {{ service.city }}</p>
+        </div>
+
+        <div class="booking-summary-price">
+            <strong>₹{{ service.price }}</strong>
+            <small>Starting price</small>
+        </div>
+    </div>
+
+    <form method="post" class="site-form card-form booking-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="muted">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <small class="error">{{ error }}</small>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button class="btn btn-full" type="submit">
+            Send booking request →
+        </button>
+
+        <p class="booking-form-note">
+            Your request will be sent to the service provider for confirmation.
+        </p>
+    </form>
+</div>
+{% endblock %}

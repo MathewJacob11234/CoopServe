@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Unpublish service | CoopServe{% endblock %}
+
+{% block content %}
+<div class="narrow-form">
+    <div class="form-panel">
+        <span class="eyebrow">MANAGE YOUR LISTING</span>
+
+        <h2>Unpublish this service?</h2>
+
+        <p>
+            <strong>{{ service.title }}</strong> will be removed from the public marketplace.
+            Existing booking records will be preserved, and you can publish the service again
+            later by editing it.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn danger-button" type="submit">Unpublish service</button>
+            <a class="text-link" href="{% url 'dashboard' %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+{% block title %}Delete Account | CoopServe{% endblock %}
+
+{% block content %}
+<div class="narrow-form">
+
+    <a class="back-link" href="{% url 'edit_profile' %}">
+        ← Back to profile
+    </a>
+
+    <span class="eyebrow">ACCOUNT SETTINGS</span>
+    <h1>Delete your account</h1>
+
+    <div class="card-form">
+        <h3 style="color: #b42318;">Are you absolutely sure?</h3>
+
+        <p class="muted">
+            This action is permanent. You will lose access to your CoopServe account.
+        </p>
+
+        <ul>
+            <li>Your login credentials and personal profile will be deleted.</li>
+            <li>Your published services will be unpublished.</li>
+            <li>Existing booking records will be retained for history.</li>
+        </ul>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="{% if message.tags == 'error' %}error{% else %}muted{% endif %}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="site-form">
+            {% csrf_token %}
+
+            <div class="field">
+                <label for="password">Enter your current password</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <div class="field">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="confirm_delete"
+                        value="yes"
+                        required
+                    >
+                    I understand that my account will be permanently deleted.
+                </label>
+            </div>
+
+            <button
+                type="submit"
+                class="btn btn-full"
+                style="background: #b42318; color: white;"
+            >
+                Permanently delete account
+            </button>
+        </form>
+
+        <p class="form-foot">
+            <a href="{% url 'edit_profile' %}">Cancel and keep my account</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

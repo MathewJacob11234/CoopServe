@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+{% block title %}{{ service.title }} | CoopServe{% endblock %}
+
+{% block content %}
+<div class="service-detail-page">
+    <a class="back-link" href="{% url 'service_list' %}">
+        ← Back to marketplace
+    </a>
+
+    <div class="service-detail-layout">
+        <main class="service-detail-main">
+            <div class="service-detail-symbol">
+                {{ service.category|slice:":1" }}
+            </div>
+
+            <span class="eyebrow">{{ service.get_category_display }}</span>
+
+            <h1>{{ service.title }}</h1>
+
+            <p class="service-detail-location">⌖ {{ service.city }}</p>
+
+            <section class="detail-panel">
+                <span class="eyebrow">ABOUT THIS SERVICE</span>
+                <h2>Service description</h2>
+                <p>{{ service.description|linebreaksbr }}</p>
+            </section>
+
+            <section class="detail-panel">
+                <span class="eyebrow">YOUR SERVICE PROVIDER</span>
+                <h2>{{ service.provider.first_name|default:service.provider.username }}</h2>
+                <p>{{ provider_city }}</p>
+
+                {% if service.provider.profile.bio %}
+                    <p>{{ service.provider.profile.bio|linebreaksbr }}</p>
+                {% endif %}
+            </section>
+        </main>
+
+        <aside class="service-detail-side">
+            <div class="booking-price-card">
+                <span class="eyebrow">STARTING PRICE</span>
+                <strong class="large-price">₹{{ service.price }}</strong>
+                <p class="muted">Final details can be discussed with the provider.</p>
+
+                {% if is_provider_owner %}
+                    <a class="btn btn-full" href="{% url 'service_edit' service.pk %}">
+                        Manage your service
+                    </a>
+
+                {% elif user.is_authenticated and user == service.provider %}
+                    <p class="muted">
+                        You own this service. Switch to Provider to manage it.
+                    </p>
+
+                {% elif user.is_authenticated %}
+                    <a class="btn btn-full" href="{% url 'create_booking' service.pk %}">
+                        Request a booking →
+                    </a>
+
+                {% else %}
+                    <a class="btn btn-full" href="{% url 'login' %}?next={% url 'create_booking' service.pk %}">
+                        Log in to book →
+                    </a>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

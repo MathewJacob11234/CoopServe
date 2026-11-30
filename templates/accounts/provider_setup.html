@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+{% block title %}Become a Provider{% endblock %}
+
+{% block content %}
+<div class="narrow-form">
+    <a class="back-link" href="{% url 'dashboard' %}">
+        ← Back to dashboard
+    </a>
+
+    <span class="eyebrow">JOIN AS A SERVICE PROVIDER</span>
+
+    <h1>Set up your provider profile</h1>
+
+    <p class="muted">
+        Add your details so customers can learn about the services you offer.
+    </p>
+
+    <form method="post" class="site-form card-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="help">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <small class="error">{{ error }}</small>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button class="btn btn-full" type="submit">
+            Complete provider setup →
+        </button>
+    </form>
+</div>
+{% endblock %}

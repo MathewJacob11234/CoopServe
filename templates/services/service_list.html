@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+{% block title %}Explore Services | CoopServe{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+
+    <!-- Marketplace heading -->
+    <div class="marketplace-heading">
+        <span class="eyebrow">THE LOCAL MARKETPLACE</span>
+        <h1>Find the help you need.</h1>
+        <p class="muted">
+            Discover services and skilled people in your community.
+        </p>
+    </div>
+
+    <!-- Collapsible search and filters -->
+    <details class="marketplace-filter-toggle"
+        {% if query or selected_category or city or min_price or max_price or filter_error %}open{% endif %}>
+
+        <summary class="filter-toggle-button">
+            <span>
+                <strong>Search & Filters</strong>
+                <small>Search directly or narrow down your results</small>
+            </span>
+            <span class="filter-toggle-icon">⌄</span>
+        </summary>
+
+        <form method="get"
+              action="{% url 'service_list' %}"
+              class="filter-panel"
+              id="serviceFilterForm">
+
+            <!-- Keyword search -->
+            <div class="marketplace-search-section">
+                <div class="field search-field">
+                    <label for="search">Search by keyword</label>
+                    <input
+                        type="search"
+                        id="search"
+                        name="q"
+                        value="{{ query }}"
+                        placeholder="E.g. cleaning, plumbing, electrician..."
+                    >
+                </div>
+
+                <button class="btn search-button" type="submit">
+                    Search →
+                </button>
+            </div>
+
+            <div class="filter-divider"></div>
+
+            <!-- Optional filters -->
+            <div class="filter-section-heading">
+                <strong>Refine your results</strong>
+                <small>All filters are optional</small>
+            </div>
+
+            <div class="filter-grid">
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select name="category" id="category">
+                        <option value="">All categories</option>
+
+                        {% for value, label in categories %}
+                            <option value="{{ value }}"
+                                {% if selected_category == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="city">City</label>
+                    <input
+                        type="text"
+                        name="city"
+                        id="city"
+                        value="{{ city }}"
+                        placeholder="Any city"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="min_price">Minimum price (₹)</label>
+                    <input
+                        type="number"
+                        name="min_price"
+                        id="min_price"
+                        min="0"
+                        step="0.01"
+                        value="{{ min_price }}"
+                        placeholder="No minimum"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="max_price">Maximum price (₹)</label>
+                    <input
+                        type="number"
+                        name="max_price"
+                        id="max_price"
+                        min="0"
+                        step="0.01"
+                        value="{{ max_price }}"
+                        placeholder="No maximum"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="sort">Sort by</label>
+                    <select name="sort" id="sort">
+                        <option value="newest"
+                            {% if sort == "newest" %}selected{% endif %}>
+                            Newest first
+                        </option>
+
+                        <option value="price_low"
+                            {% if sort == "price_low" %}selected{% endif %}>
+                            Price: low to high
+                        </option>
+
+                        <option value="price_high"
+                            {% if sort == "price_high" %}selected{% endif %}>
+                            Price: high to low
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            {% if filter_error %}
+                <p class="error" role="alert">{{ filter_error }}</p>
+            {% endif %}
+
+            <div class="filter-actions">
+                <button class="btn" type="submit">
+                    Apply filters →
+                </button>
+
+                <a class="btn btn-light"
+                   href="{% url 'service_list' %}">
+                    Clear all filters
+                </a>
+            </div>
+
+        </form>
+    </details>
+
+    <!-- Results heading -->
+    <div class="marketplace-results-heading">
+        <div>
+            <span class="eyebrow">AVAILABLE NEAR YOU</span>
+            <h2>{{ result_count }} service{{ result_count|pluralize }} found</h2>
+        </div>
+    </div>
+
+    <!-- Active filter indicators -->
+    {% if query or selected_category or city or min_price or max_price %}
+        <div class="active-filters">
+            <span class="active-filters-label">Active filters:</span>
+
+            {% if query %}
+                <span class="filter-chip">Search: {{ query }}</span>
+            {% endif %}
+
+            {% if selected_category %}
+                <span class="filter-chip">Category: {{ selected_category }}</span>
+            {% endif %}
+
+            {% if city %}
+                <span class="filter-chip">City: {{ city }}</span>
+            {% endif %}
+
+            {% if min_price %}
+                <span class="filter-chip">Min: ₹{{ min_price }}</span>
+            {% endif %}
+
+            {% if max_price %}
+                <span class="filter-chip">Max: ₹{{ max_price }}</span>
+            {% endif %}
+
+            <a href="{% url 'service_list' %}" class="clear-filters-link">
+                Clear all
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Service cards -->
+    <div class="service-grid">
+
+        {% for service in services %}
+
+            <article class="service-card">
+
+                <div class="service-symbol">
+                    {{ service.category|slice:":1" }}
+                </div>
+
+                <div class="service-meta">
+                    {{ service.get_category_display }} · {{ service.city }}
+                </div>
+
+                <h3>{{ service.title }}</h3>
+
+                <p>{{ service.description|truncatewords:20 }}</p>
+
+                <div class="provider-meta">
+                    Offered by
+                    <strong>
+                        {{ service.provider.first_name|default:service.provider.username }}
+                    </strong>
+                </div>
+
+                <div class="card-bottom">
+                    <strong>From ₹{{ service.price }}</strong>
+
+                    <a href="{% url 'service_detail' service.pk %}">
+                        View details ↗
+                    </a>
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state marketplace-empty">
+                <h3>No services found</h3>
+
+                <p>
+                    We couldn't find any services matching your criteria.
+                    Try another keyword or remove some filters.
+                </p>
+
+                <a class="btn" href="{% url 'service_list' %}">
+                    View all services
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}

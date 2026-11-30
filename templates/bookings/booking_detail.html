@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+{% block title %}Booking details{% endblock %}
+
+{% block content %}
+<div class="booking-detail-page">
+    <a class="back-link" href="{% url 'dashboard' %}">← Back to dashboard</a>
+
+    <div class="booking-detail-heading">
+        <div>
+            <span class="eyebrow">BOOKING DETAILS</span>
+            <h1>Your booking request</h1>
+            <p class="muted">Review the details of this service request.</p>
+        </div>
+
+        <span class="status status-{{ booking.status|lower }}">
+            {{ booking.status }}
+        </span>
+    </div>
+
+    <div class="booking-detail-layout">
+        <main class="booking-detail-main">
+            <section class="detail-panel">
+                <span class="eyebrow">SERVICE INFORMATION</span>
+                <h2>{{ booking.service.title }}</h2>
+                <p>{{ booking.service.get_category_display }} · {{ booking.service.city }}</p>
+                <p class="booking-detail-price">
+                    ₹{{ booking.service.price }} <small>starting price</small>
+                </p>
+
+                {% if booking.service.is_active and booking.service.provider %}
+                    <a class="text-link" href="{% url 'service_detail' booking.service.pk %}">
+                        View service →
+                    </a>
+                {% else %}
+                    <p class="muted">This service is no longer available.</p>
+                {% endif %}
+            </section>
+
+            <section class="detail-panel">
+                <span class="eyebrow">BOOKING INFORMATION</span>
+
+                <div class="booking-info-row">
+                    <span>Requested date</span>
+                    <strong>{{ booking.booking_date|date:"d F Y" }}</strong>
+                </div>
+
+                <div class="booking-info-row">
+                    <span>Request submitted</span>
+                    <strong>{{ booking.created_at|date:"d M Y, g:i A" }}</strong>
+                </div>
+
+                <div class="booking-info-row">
+                    <span>Booking status</span>
+                    <strong>{{ booking.status }}</strong>
+                </div>
+            </section>
+
+            <section class="detail-panel">
+                <span class="eyebrow">SERVICE ADDRESS</span>
+                <p class="booking-address">{{ booking.address|linebreaksbr }}</p>
+            </section>
+
+            <section class="detail-panel">
+                <span class="eyebrow">ADDITIONAL INSTRUCTIONS</span>
+                {% if booking.notes %}
+                    <p>{{ booking.notes|linebreaksbr }}</p>
+                {% else %}
+                    <p class="muted">No additional instructions were provided.</p>
+                {% endif %}
+            </section>
+        </main>
+
+        <aside class="booking-detail-side">
+            <section class="detail-panel">
+                {% if is_customer %}
+                    <span class="eyebrow">SERVICE PROVIDER</span>
+
+                    {% if booking.service.provider %}
+                        <h3>{{ booking.service.provider.first_name|default:booking.service.provider.username }}</h3>
+                        <p>{{ provider_city }}</p>
+                    {% else %}
+                        <h3>Deleted account</h3>
+                        <p>{{ provider_city }}</p>
+                    {% endif %}
+
+                {% else %}
+                    <span class="eyebrow">CUSTOMER</span>
+
+                    {% if booking.customer %}
+                        <h3>{{ booking.customer.first_name|default:booking.customer.username }}</h3>
+                        <p>Booking customer</p>
+                    {% else %}
+                        <h3>Deleted account</h3>
+                        <p>Booking customer</p>
+                    {% endif %}
+                {% endif %}
+            </section>
+
+            <section class="detail-panel booking-actions-panel">
+                <span class="eyebrow">BOOKING ACTIONS</span>
+
+                {% if is_provider %}
+                    {% if booking.status == "Pending" %}
+                        <form method="post" action="{% url 'update_booking_status' booking.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="Accepted">
+                            <button class="btn btn-full" type="submit">Accept booking</button>
+                        </form>
+
+                        <form method="post" action="{% url 'update_booking_status' booking.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="Rejected">
+                            <button class="btn btn-light btn-full" type="submit">Reject booking</button>
+                        </form>
+
+                    {% elif booking.status == "Accepted" %}
+                        <form method="post" action="{% url 'update_booking_status' booking.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="Completed">
+                            <button class="btn btn-full" type="submit">Mark as completed</button>
+                        </form>
+
+                    {% else %}
+                        <p class="muted">No further actions are available.</p>
+                    {% endif %}
+
+                {% elif is_customer and booking.status == "Pending" %}
+                    <form method="post" action="{% url 'cancel_booking' booking.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-light btn-full danger-text" type="submit">
+                            Cancel booking
+                        </button>
+                    </form>
+
+                {% else %}
+                    <p class="muted">No further actions are available for this booking.</p>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

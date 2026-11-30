@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-aside">
+        <span class="eyebrow">JOIN THE COMMUNITY</span>
+        <h1>Good things happen when neighbours connect.</h1>
+        <p>Create an account to find local help or offer your skills.</p>
+
+        <div class="auth-aside-stat">
+            <strong>One community.</strong>
+            <span>Many ways to make a difference.</span>
+        </div>
+    </div>
+
+    <div class="form-panel">
+        <span class="eyebrow">GET STARTED</span>
+        <h2>Create your account</h2>
+        <p class="muted">Choose how you want to use CoopServe.</p>
+
+        <form method="post" class="site-form" id="register-form">
+            {% csrf_token %}
+
+            <div class="field">
+                <label>Join CoopServe as</label>
+
+                <div class="role-toggle">
+                    {% for radio in form.role %}
+                        <label class="role-option" for="{{ radio.id_for_label }}">
+                            {{ radio.tag }}
+                            <span>{{ radio.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                {% for error in form.role.errors %}
+                    <small class="error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="registration-section">
+                <h3 id="role-heading">Customer details</h3>
+                <p class="muted" id="role-description">
+                    Create an account to discover and book local services.
+                </p>
+            </div>
+
+            {% for field in form %}
+                {% if field.name != "role" and field.name != "bio" %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="help">{{ field.help_text|safe }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class="error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="field" id="provider-bio-field" hidden>
+                <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+                {{ form.bio }}
+
+                {% for error in form.bio.errors %}
+                    <small class="error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button class="btn btn-full" type="submit">
+                Create account →
+            </button>
+        </form>
+
+        <p class="form-foot">
+            Already a member?
+            <a href="{% url 'login' %}">Log in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const roleInputs = document.querySelectorAll(
+        'input[name="role"]'
+    );
+
+    const heading = document.getElementById("role-heading");
+    const description = document.getElementById("role-description");
+    const bioField = document.getElementById("provider-bio-field");
+
+    function updateRoleSection() {
+        const selected = document.querySelector(
+            'input[name="role"]:checked'
+        );
+
+        if (!selected) return;
+
+        const isProvider = selected.value === "provider";
+
+        heading.textContent = isProvider
+            ? "Service provider details"
+            : "Customer details";
+
+        description.textContent = isProvider
+            ? "Tell customers about your location and the skills you offer."
+            : "Enter your contact details to book services in your area.";
+
+        bioField.hidden = !isProvider;
+    }
+
+    roleInputs.forEach(function (input) {
+        input.addEventListener("change", updateRoleSection);
+    });
+
+    updateRoleSection();
+});
+</script>
+{% endblock %}

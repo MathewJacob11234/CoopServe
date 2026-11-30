@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+{% block title %}Find trusted local help{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">A better way to get things done</span>
+        <h1>Local help.<br><span>Stronger communities.</span></h1>
+        <p>Discover skilled people in your neighbourhood for the jobs that make everyday life easier.</p>
+
+        <div class="hero-actions">
+            <a class="btn" href="{% url 'service_list' %}">
+                Explore services <span>→</span>
+            </a>
+
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'switch_role' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="role" value="customer">
+                    <button class="btn btn-light" type="submit">
+                        Join as a customer
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'switch_role' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="role" value="provider">
+                    <button class="btn btn-light" type="submit">
+                        Become a provider
+                    </button>
+                </form>
+            {% else %}
+                <a class="btn btn-light" href="{% url 'register' %}?role=customer">
+                    Join as a customer
+                </a>
+                <a class="btn btn-light" href="{% url 'register' %}?role=provider">
+                    Become a provider
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="hero-note">
+            <span class="avatar-stack">● ● ●</span>
+            Built around local skills and shared opportunity
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <div class="art-card art-main">
+            <div class="art-icon">✦</div>
+            <p class="art-kicker">COMMUNITY FIRST</p>
+            <h3>Good work<br>starts nearby.</h3>
+            <div class="art-bottom">
+                <span>Trusted local talent</span>
+                <span>↗</span>
+            </div>
+        </div>
+
+        <div class="floating-card">
+            <span class="floating-icon">✓</span>
+            <div>
+                <strong>Easy booking</strong>
+                <small>Connect in a few clicks</small>
+            </div>
+        </div>
+
+        <div class="circle circle-one"></div>
+        <div class="circle circle-two"></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">WHAT DO YOU NEED?</span>
+            <h2>Services for everyday life</h2>
+        </div>
+        <a class="text-link" href="{% url 'service_list' %}">View all services →</a>
+    </div>
+
+    <div class="category-grid">
+        <a href="{% url 'service_list' %}?category=Cleaning" class="category-card">
+            <span>✧</span><strong>Cleaning</strong>
+            <small>Fresh spaces, less stress</small>
+        </a>
+        <a href="{% url 'service_list' %}?category=Plumbing" class="category-card">
+            <span>⌁</span><strong>Plumbing</strong>
+            <small>Fix leaks and more</small>
+        </a>
+        <a href="{% url 'service_list' %}?category=Electrical" class="category-card">
+            <span>ϟ</span><strong>Electrical</strong>
+            <small>Help with home wiring</small>
+        </a>
+        <a href="{% url 'service_list' %}?category=Gardening" class="category-card">
+            <span>❋</span><strong>Gardening</strong>
+            <small>Bring outdoor spaces to life</small>
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">LOCAL PEOPLE, REAL SKILLS</span>
+            <h2>Featured services</h2>
+        </div>
+        <a class="text-link" href="{% url 'service_list' %}">Browse marketplace →</a>
+    </div>
+
+    <div class="service-grid">
+        {% for service in featured_services %}
+            <article class="service-card">
+                <div class="service-symbol">{{ service.category|slice:":1" }}</div>
+                <div class="service-meta">{{ service.get_category_display }} · {{ service.city }}</div>
+                <h3>{{ service.title }}</h3>
+                <p>{{ service.description|truncatewords:16 }}</p>
+                <div class="card-bottom">
+                    <strong>From ₹{{ service.price }}</strong>
+                    <a href="{% url 'service_detail' service.pk %}">Details ↗</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3>Your neighbourhood marketplace starts here.</h3>
+                <p>No services have been listed yet. Join CoopServe and help build your local marketplace.</p>
+
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'switch_role' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="role" value="provider">
+                        <button class="btn" type="submit">Become a provider</button>
+                    </form>
+                {% else %}
+                    <a class="btn" href="{% url 'register' %}?role=provider">Become a provider</a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-band">
+    <div>
+        <span class="eyebrow">BE PART OF YOUR LOCAL COMMUNITY</span>
+        <h2>Find help or share your skills.</h2>
+        <p>Join a community marketplace that helps good work find its people.</p>
+    </div>
+
+    {% if user.is_authenticated %}
+        <a class="btn btn-white" href="{% url 'dashboard' %}">
+            Go to dashboard →
+        </a>
+    {% else %}
+        <a class="btn btn-white" href="{% url 'register' %}?role=customer">
+            Get started →
+        </a>
+    {% endif %}
+</section>
+{% endblock %}

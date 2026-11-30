@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Profile | CoopServe{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="profile-page-heading">
+        <div>
+            <span class="eyebrow">YOUR ACCOUNT</span>
+            <h1>My profile</h1>
+            <p class="muted">Your information and activity on CoopServe.</p>
+        </div>
+        <a class="btn" href="{% url 'edit_profile' %}">Edit profile →</a>
+    </div>
+
+    <div class="profile-layout">
+        <section class="profile-card">
+            <div class="large-avatar">
+                {{ request.user.first_name|default:request.user.username|first|upper }}
+            </div>
+
+            <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <p class="muted">@{{ request.user.username }}</p>
+
+            <span class="role-pill">{{ profile.get_role_display }}</span>
+
+            <div class="profile-card-divider"></div>
+
+            <div class="profile-info">
+                <span>Email</span>
+                <strong>{{ request.user.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="profile-info">
+                <span>Phone</span>
+                <strong>{{ profile.phone|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="profile-info">
+                <span>City</span>
+                <strong>{{ profile.city|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="profile-info">
+                <span>Member since</span>
+                <strong>{{ request.user.date_joined|date:"d M Y" }}</strong>
+            </div>
+        </section>
+
+        <div class="profile-content">
+            <section class="detail-panel">
+                <span class="eyebrow">ABOUT</span>
+                <h2>A little about me</h2>
+                {% if profile.bio %}
+                    <p>{{ profile.bio|linebreaksbr }}</p>
+                {% else %}
+                    <p class="muted">You haven't added a bio yet.</p>
+                {% endif %}
+            </section>
+
+            <section class="detail-panel">
+                <span class="eyebrow">ACTIVITY</span>
+                <h2>CoopServe activity</h2>
+
+                {% if profile.role == "provider" %}
+                    <div class="profile-info">
+                        <span>Your services</span>
+                        <strong>{{ services.count }}</strong>
+                    </div>
+                    <div class="profile-info">
+                        <span>Completed bookings</span>
+                        <strong>{{ completed_bookings }}</strong>
+                    </div>
+                {% else %}
+                    <div class="profile-info">
+                        <span>Your bookings</span>
+                        <strong>{{ bookings.count }}</strong>
+                    </div>
+                    <div class="profile-info">
+                        <span>Completed bookings</span>
+                        <strong>{{ completed_bookings }}</strong>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

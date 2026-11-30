@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<div class="narrow-form">
+    <a class="back-link" href="{% url 'dashboard' %}">
+        ← Back to dashboard
+    </a>
+
+    <span class="eyebrow">PROVIDER WORKSPACE</span>
+
+    <h1>{{ heading }}</h1>
+
+    <p class="muted">
+        Tell your community what you can help with.
+    </p>
+
+    <form method="post" class="site-form card-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% if field.name == "is_active" %}
+                <div class="publish-toggle">
+                    <label for="{{ field.id_for_label }}" class="publish-toggle-label">
+                        <span class="publish-toggle-text">
+                            <strong>Publish this service</strong>
+                            <small>
+                                When enabled, customers can view and book this service.
+                            </small>
+                        </span>
+                        {{ field }}
+                    </label>
+
+                    {% for error in field.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <button class="btn btn-full" type="submit">
+            Save service →
+        </button>
+    </form>
+</div>
+{% endblock %}
